@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skill Designer"
+  short_description: "Turn a repeatable workflow into a testable AI skill"
+  default_prompt: "Use $skill-designer to turn this workflow into a reusable skill with an input contract, safeguards and acceptance tests."
