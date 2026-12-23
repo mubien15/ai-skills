@@ -1,0 +1,4 @@
+interface:
+  display_name: "Problem Framing"
+  short_description: "Decide whether a problem is worth solving with AI"
+  default_prompt: "Use $problem-framing to evaluate this AI use case before we build anything."
