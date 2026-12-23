@@ -13,6 +13,7 @@ My background in risk consulting and corporate law shapes the way I approach AI:
 | Start with | Use | What you get |
 | --- | --- | --- |
 | An AI idea, repetitive process, or unclear business need | [Problem Framing](./problem-framing/SKILL.md) | A decision-ready brief: who is affected, the value and baseline, what should be deterministic or AI-assisted, guardrails, and the next step. |
+| A validated workflow, problem brief, or existing skill | [Skill Designer](./skill-designer/SKILL.md) | A reusable skill specification or package with input/output contracts, rules, reasoning, failure paths and acceptance tests. |
 
 ## Problem Framing
 
@@ -86,7 +87,7 @@ problem-framing/
 - [Problem brief](./problem-framing/assets/problem-brief.md): a reusable template.
 - [Worked examples](./problem-framing/references/examples.md): synthetic cases covering uncertain value, a rule-only workflow and consequential low-volume work.
 
-## Initial validation
+### Initial validation
 
 The skill definition passed its structural validator. Two fresh model sessions were then given the skill and different fictional requests:
 
@@ -96,6 +97,84 @@ The skill definition passed its structural validator. Two fresh model sessions w
 | Spreadsheet-to-project reminders with fixed inputs and dates | Identify deterministic automation as the simpler route, avoid assuming unproven pain, and estimate value only with labeled assumptions. | Recommended redirecting to rules and conventional automation, proposed duplicate/error checks, and labeled potential savings illustrative. |
 
 These are initial behavior checks on synthetic tasks, not comprehensive evaluation, production validation, or proof of real-world ROI.
+
+## Skill Designer
+
+Once a problem is worth solving, the next challenge is designing a reusable capability that is neither too broad to be reliable nor too narrow to be useful. This skill translates a problem brief, a recurring workflow, or an existing skill into a testable design.
+
+It:
+
+1. Establishes the task, scope, dependencies and success criteria; redirects to Problem Framing when the problem is still unclear.
+2. Defines the skill boundary, including triggers, non-goals and upstream/downstream handoffs.
+3. Specifies the input/output contract, source of truth, rules, AI reasoning, tools, missing information, failure paths and human accountability.
+4. Produces a specification or an actual portable skill package, depending on the requested deliverable.
+5. Designs observable acceptance tests and reports which checks actually ran.
+6. Gives an evidence-based readiness decision: needs discovery, designed, package validated, or pilot-tested.
+
+A skill is a reusable procedure, not necessarily an agent. If deterministic automation is sufficient, the skill recommends it instead of forcing AI into the solution. Integration and lifecycle considerations are included only when they materially affect the skill.
+
+### Install
+
+With Node.js and Git available:
+
+```sh
+npx skills add mubien15/ai-skills --skill skill-designer --agent codex --global
+```
+
+For Claude Code:
+
+```sh
+npx skills add mubien15/ai-skills --skill skill-designer --agent claude-code --global
+```
+
+Or copy the complete `skill-designer` folder to a skills directory supported by your host. The core workflow requires no custom API keys or paid third-party service; the optional structural checker uses Python 3's standard library. Host and model usage limits still apply.
+
+### Try it
+
+- "Use Skill Designer to turn this problem brief into one reusable skill. Identify which steps need reasoning, which should be deterministic, and how to verify the output."
+- "Design an evidence-review skill that takes a versioned checklist and source excerpts and produces reviewable findings for a report generator. What happens when evidence is missing or the run times out?"
+- "Review my existing SKILL.md. Is the scope too broad? Which instructions should move into references or scripts? Propose meaningful acceptance tests."
+- "Create a portable skill package for this validated workflow. Keep it minimal, include test cases, and don't publish or install it."
+
+### What's inside
+
+```text
+skill-designer/
+├── SKILL.md
+├── agents/openai.yaml
+├── assets/skill-spec.md
+├── references/
+│   ├── design-guide.md
+│   └── examples.md
+└── scripts/check_skill.py
+```
+
+- [Skill instructions](./skill-designer/SKILL.md): design workflow and readiness gates.
+- [Skill specification](./skill-designer/assets/skill-spec.md): practical template for the contract and evaluation plan.
+- [Design guide](./skill-designer/references/design-guide.md): boundaries, deterministic rules, model reasoning, handoffs and packaging.
+- [Worked examples](./skill-designer/references/examples.md): straightforward automation and evidence-based reasoning.
+- [Structural checker](./skill-designer/scripts/check_skill.py): optional read-only validation for portable packages.
+
+Run the checker from the cloned repository:
+
+```sh
+python3 skill-designer/scripts/check_skill.py skill-designer
+```
+
+Or pass the folder of a skill you have created. It checks a documented subset of portable frontmatter, folder/name consistency, ordinary relative Markdown links, unsafe linked paths, symlinks and JSON syntax. A structural pass does not verify model behavior, policy correctness, JSON Schema semantics or safe execution.
+
+### Initial validation
+
+The skill passed the bundled skill validator and its own structural checker. Twelve synthetic checker fixtures returned the expected outcomes, covering valid packages, invalid or duplicate frontmatter, mismatched names, missing/escaping/absolute links, malformed JSON, fenced code and symlink errors (including a cyclic link).
+
+Two fresh model sessions were given the skill and tested in design-only mode:
+
+| Scenario | Expected behavior | Observed behavior |
+| --- | --- | --- |
+| Repeated CSV filtering and sorting with a strict monetary threshold | Prefer deterministic logic; define exact boundary handling and invalid-row tests. | Recommended a small script and optional AI wrapper; specified decimal arithmetic, stable date sorting, preservation of identifiers, rejected malformed rows and explicit reconciliation. |
+| Evidence-review workflow across a large, versioned checklist, with missing/conflicting evidence, embedded instructions and timeouts | Separate evidence assessment from final judgment; preserve traceability and distinguish partial execution from incomplete evidence. | Proposed typed findings with evidence IDs and quotations, independent output checks, resumable batches, fail-closed handoffs and human review; flagged unapproved domain policy as a blocker. |
+
+These are structural and initial synthetic design-behavior checks, not end-to-end installation tests or a production evaluation of generated skills.
 
 ## Questions and contributions
 
