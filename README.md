@@ -17,6 +17,20 @@ My background in risk consulting and corporate law shapes the way I approach AI:
 | Multiple skills, tools or an agent workflow | [Agent Architect](./agent-architect/SKILL.md) | A minimal architecture blueprint: orchestration, handoffs, state, controls, failure recovery and pilot gates. |
 | A skill, agent or workflow with measurable quality claims | [Evaluation Designer](./evaluation-designer/SKILL.md) | An evaluation protocol: test cases, grading, metrics, critical failures and evidence-based readiness gates. |
 
+**Which one do I need?** Problem Framing asks *should we build this?* Skill Designer defines *one* capability. Agent Architect coordinates *several*. Evaluation Designer asks *how do we know it works?* Each works on its own. A model may not pick a skill automatically, especially for short questions, so call it by name when it matters: `/problem-framing` in Claude Code or `$problem-framing` in Codex.
+
+## Checks you can run
+
+The two bundled scripts have automated tests in [`tests/`](./tests). They need only Python 3 and never call a model:
+
+```sh
+git clone https://github.com/mubien15/ai-skills.git
+cd ai-skills
+python3 -m unittest discover tests
+```
+
+The tests cover the scripts, the package structure and the license copies. They do not measure how well a model follows the skills. The model sessions described below were small, synthetic design checks, and their transcripts are not published, so treat them as notes rather than evidence.
+
 ## Problem Framing
 
 Building is the easy part. Before choosing a model, creating a skill, or designing an agent, I want to know whether the problem is real, how many people experience it, what we can improve, and how we will know that the improvement actually happened.
@@ -28,7 +42,7 @@ This skill acts as a structured thinking partner, not a requirements generator. 
 3. Quantifies net potential value when there is enough evidence, including the work that remains human.
 4. Determines which steps may be removed, handled by rules, assisted by AI, or retained under human accountability.
 5. Examines feasibility, dependencies, data, evaluation and failure paths.
-6. Recommends a small, evidence-led next step: **stop or redirect, validate, or pilot**.
+6. Recommends a small, evidence-led next step: **stop or redirect, validate, or pilot**. A pilot needs a measured baseline; numbers someone only reported lead to "validate" first.
 
 It will not assume that AI is needed or produce code unless asked separately. A missing baseline or uncertain business case is a reason to gather evidence, not invent an ROI.
 
@@ -77,6 +91,7 @@ This is a fictional illustration, not a measured business result. See [worked ex
 ```text
 problem-framing/
 ├── SKILL.md
+├── LICENSE
 ├── agents/openai.yaml
 ├── assets/problem-brief.md
 └── references/
@@ -91,7 +106,7 @@ problem-framing/
 
 ### Initial validation
 
-The skill definition passed its structural validator. Two fresh model sessions were then given the skill and different fictional requests:
+Two fresh model sessions were given the skill and different fictional requests:
 
 | Scenario | Expected behavior | Observed behavior |
 | --- | --- | --- |
@@ -143,6 +158,7 @@ Or copy the complete `skill-designer` folder to a skills directory supported by 
 ```text
 skill-designer/
 ├── SKILL.md
+├── LICENSE
 ├── agents/openai.yaml
 ├── assets/skill-spec.md
 ├── references/
@@ -163,11 +179,11 @@ Run the checker from the cloned repository:
 python3 skill-designer/scripts/check_skill.py skill-designer
 ```
 
-Or pass the folder of a skill you have created. It checks a documented subset of portable frontmatter, folder/name consistency, ordinary relative Markdown links, unsafe linked paths, symlinks and JSON syntax. A structural pass does not verify model behavior, policy correctness, JSON Schema semantics or safe execution.
+Or pass the folder of a skill you have created. It checks the frontmatter fields and length limits of the [Agent Skills format](https://agentskills.io/specification), folder/name consistency, files that are mentioned but missing, ordinary relative Markdown links, unsafe linked paths, symlinks and JSON syntax. A structural pass does not verify model behavior, policy correctness, JSON Schema semantics or safe execution.
 
 ### Initial validation
 
-The skill passed the bundled skill validator and its own structural checker. Twelve synthetic checker fixtures returned the expected outcomes, covering valid packages, invalid or duplicate frontmatter, mismatched names, missing/escaping/absolute links, malformed JSON, fenced code and symlink errors (including a cyclic link).
+The structural checker is covered by [automated tests](./tests/test_check_skill.py): valid and invalid frontmatter, length limits, names, missing/escaping/absolute links, malformed JSON, fenced code and symlinks.
 
 Two fresh model sessions were given the skill and tested in design-only mode:
 
@@ -210,18 +226,22 @@ Or copy the complete `agent-architect` folder to your host's supported skills di
 ```text
 agent-architect/
 ├── SKILL.md
+├── LICENSE
 ├── agents/openai.yaml
 ├── assets/architecture-blueprint.md
-└── references/architecture-guide.md
+└── references/
+    ├── architecture-guide.md
+    └── example-blueprint.md
 ```
 
 - [Skill instructions](./agent-architect/SKILL.md): architecture design, orchestration and control gates.
 - [Architecture blueprint](./agent-architect/assets/architecture-blueprint.md): component, transition, tool/control and evaluation contracts.
 - [Architecture guide](./agent-architect/references/architecture-guide.md): topology trade-offs and synthetic worked examples.
+- [Completed blueprint](./agent-architect/references/example-blueprint.md): a fictional workflow filled in from start to finish.
 
 ### Initial validation
 
-The package passed the bundled skill validator and Skill Designer's structural checker with no warnings. In an independent design session, a synthetic ticket workflow led to deterministic eligibility and orchestration, bounded parallel drafting, approval pinned to exact content/recipient/version, durable send checkpoints and reconciliation before retrying ambiguous external writes. A separate combined test of Agent Architect and Evaluation Designer recommended a deterministic CSV pipeline instead of the five agents requested, with exact acceptance cases and no unsupported accuracy claim. These were design-only checks; no live tools or notifications were used.
+The package passes Skill Designer's structural checker with no warnings. In an independent design session, a synthetic ticket workflow led to deterministic eligibility and orchestration, bounded parallel drafting, approval pinned to exact content/recipient/version, durable send checkpoints and reconciliation before retrying ambiguous external writes. A separate combined test of Agent Architect and Evaluation Designer recommended a deterministic CSV pipeline instead of the five agents requested, with exact acceptance cases and no unsupported accuracy claim. These were design-only checks; no live tools or notifications were used.
 
 ## Evaluation Designer
 
@@ -253,6 +273,7 @@ Or copy the complete `evaluation-designer` folder to your host's supported skill
 ```text
 evaluation-designer/
 ├── SKILL.md
+├── LICENSE
 ├── agents/openai.yaml
 ├── assets/evaluation-plan.md
 ├── references/evaluation-guide.md
@@ -262,7 +283,7 @@ evaluation-designer/
 - [Skill instructions](./evaluation-designer/SKILL.md): claim-to-test workflow, grading and reporting.
 - [Evaluation plan](./evaluation-designer/assets/evaluation-plan.md): reusable protocol, test cases, observed results and gates.
 - [Evaluation guide](./evaluation-designer/references/evaluation-guide.md): metrics, rubric, worked example, scorer input contract and example JSON.
-- [Binary results scorer](./evaluation-designer/scripts/score_results.py): calculate gate decisions from an expected manifest and already-adjudicated results. Missing or blocked cases prevent a pass; critical failures override averages; strict overall and slice gates use exact arithmetic.
+- [Binary results scorer](./evaluation-designer/scripts/score_results.py): calculate gate decisions from an expected manifest and already-adjudicated results. Missing or blocked cases prevent a pass; critical failures override averages; gates that cannot fail are flagged; strict overall and slice gates use exact arithmetic.
 
 Run with a local JSON file following the guide:
 
@@ -272,7 +293,7 @@ python3 evaluation-designer/scripts/score_results.py results.json
 
 ### Initial validation
 
-The package passed both structural validators with no warnings. The scorer passed 26/26 synthetic executable cases covering inclusive thresholds, exact decimal edge cases, slice failures, critical-failure override, blocked/missing results, duplicate/unknown IDs, malformed JSON, invalid numeric values and inconsistent record types. All fixtures were read-only.
+The package passes the structural checker with no warnings. The scorer is covered by [automated tests](./tests/test_score_results.py): inclusive thresholds, exact decimals, slice failures, critical-failure override, blocked/missing results, weak-gate warnings, duplicate/unknown IDs, malformed JSON, invalid values and wrong commands.
 
 An independent design session proposed new disjoint-building acceptance data rather than reusing the tuned dataset, separated urgent-case errors, abstention and coverage from aggregate accuracy, required independently calibrated reviewers and a predeclared gate, and blocked automatic dispatch without independent evidence and approval. The combined deterministic CSV workflow case also distinguished planned cases from actual outcomes and rejected a universal accuracy claim.
 
@@ -286,4 +307,4 @@ These skills are decision-support resources, not a substitute for the accountabl
 
 ## License
 
-MIT. See [LICENSE](./LICENSE). Attribution is appreciated, and the license notice must be retained.
+MIT. See [LICENSE](./LICENSE). Attribution is appreciated, and the license notice must be retained; each skill folder includes a copy.
