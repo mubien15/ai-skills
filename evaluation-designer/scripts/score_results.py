@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Aggregate pre-adjudicated binary evaluations; no model calls or external writes."""
+"""Aggregate pre-adjudicated binary evaluations; no model calls or external writes.
+
+Exit codes: 0 PASS_ON_SAMPLE, 1 FAIL, 3 invalid input or command, 4 INCOMPLETE.
+Code 2 is never used: Python returns it when the script itself cannot be found.
+"""
 import argparse
 import json
 import sys
@@ -9,6 +13,7 @@ from pathlib import Path
 
 MAX_BYTES = 5_000_000
 OUTCOMES = {"pass", "fail", "blocked"}
+PASS, FAIL, INVALID, INCOMPLETE = 0, 1, 3, 4
 
 
 def unique_object(pairs):
@@ -121,14 +126,14 @@ def score(data):
 
     reasons = []
     if critical:
-        decision, exit_code = "FAIL", 1
+        decision, exit_code = "FAIL", FAIL
         reasons.append("observed critical failure(s)")
     elif missing or blocked:
-        decision, exit_code = "INCOMPLETE", 2
+        decision, exit_code = "INCOMPLETE", INCOMPLETE
     elif thresholds_failed:
-        decision, exit_code = "FAIL", 1
+        decision, exit_code = "FAIL", FAIL
     else:
-        decision, exit_code = "PASS_ON_SAMPLE", 0
+        decision, exit_code = "PASS_ON_SAMPLE", PASS
         reasons.append("all predeclared binary gates met on evaluated sample")
     if missing:
         reasons.append("expected results missing")
@@ -136,19 +141,31 @@ def score(data):
         reasons.append("results blocked")
     if thresholds_failed:
         reasons.append("pass-rate gate(s) not met on all expected units")
+
+    warnings = []
+    if minimum == 0:
+        warnings.append("minimum_pass_rate is 0, so the overall gate cannot fail")
+    for group, s in slices.items():
+        if slice_gates.get(group) == 0:
+            warnings.append(f"slice '{group}' has a minimum of 0, so its gate cannot fail")
+        elif group not in slice_gates and s["pass"] < s["expected"]:
+            warnings.append(f"slice '{group}' has no gate and passed {s['pass']} of {s['expected']}")
     return {
         "evaluation_id": evaluation_id, "decision": decision, "reasons": reasons,
         "overall": overall, "slices": slices,
         "missing_ids": missing, "blocked_ids": blocked, "critical_failure_ids": critical,
-        "unmet_rate_gates": thresholds_failed,
+        "unmet_rate_gates": thresholds_failed, "warnings": warnings,
         "note": "Observed binary outcomes only; no semantic, deployment or population assurance.",
     }, exit_code
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("results_json", type=Path)
-    args = parser.parse_args()
+    try:
+        args = parser.parse_args()
+    except SystemExit as exc:
+        return INVALID if exc.code else 0
     try:
         with args.results_json.open("rb") as f:
             raw = f.read(MAX_BYTES + 1)
@@ -159,7 +176,7 @@ def main():
         summary, code = score(data)
     except (OSError, UnicodeError, ValueError, ArithmeticError, RecursionError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
-        return 3
+        return INVALID
     print(json.dumps(summary, indent=2, ensure_ascii=True, allow_nan=False))
     return code
 
