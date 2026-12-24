@@ -1,0 +1,4 @@
+interface:
+  display_name: "Evaluation Designer"
+  short_description: "Design evidence-based evaluations for AI systems"
+  default_prompt: "Use $evaluation-designer to create a defensible evaluation plan, test cases, and readiness gates for this AI workflow."
