@@ -55,6 +55,7 @@ Consider one-time build effort; model/tool per-case cost; engineering and mainte
 | Gate | Question | If not established |
 |---|---|---|
 | Real problem | Is there recurring pain or a substantial consequence, with identified affected users and process owner? | Validate or redirect. |
+| Measured baseline | Is the current state of the primary outcome Observed, not just Reported or Estimated? | Validate: measure a small sample first. |
 | Worth solving | Does credible net value justify the effort relative to alternatives? | Validate, stop, or choose simpler process improvement. |
 | AI fit | Does AI reasoning materially help beyond a simpler fixed workflow? | Redirect to rules, workflow or ordinary software. |
 | Feasibility | Can we lawfully and appropriately access the inputs, use the required tools, and measure the result? | Resolve constraints or stop. |

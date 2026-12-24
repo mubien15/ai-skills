@@ -8,7 +8,7 @@
 - Trigger → steps / handoffs / exceptions → outcome:
 - Pain and consequence:
 - Frequency, eligible volume and affected-user count:
-- Evidence / assumptions / unknowns:
+- Evidence (label each claim Observed, Reported, Estimated or Unknown) and assumptions:
 
 ## Definition of good
 | Measure | Current baseline (source/period) | Target | How and when to measure |
@@ -36,3 +36,4 @@
 - Scope and excluded cases:
 - Test, comparison and acceptance / stop conditions:
 - Evidence that would change the decision:
+- If Pilot: hand this brief to Skill Designer (one capability) or Agent Architect (several):
