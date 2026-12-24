@@ -14,6 +14,8 @@ My background in risk consulting and corporate law shapes the way I approach AI:
 | --- | --- | --- |
 | An AI idea, repetitive process, or unclear business need | [Problem Framing](./problem-framing/SKILL.md) | A decision-ready brief: who is affected, the value and baseline, what should be deterministic or AI-assisted, guardrails, and the next step. |
 | A validated workflow, problem brief, or existing skill | [Skill Designer](./skill-designer/SKILL.md) | A reusable skill specification or package with input/output contracts, rules, reasoning, failure paths and acceptance tests. |
+| Multiple skills, tools or an agent workflow | [Agent Architect](./agent-architect/SKILL.md) | A minimal architecture blueprint: orchestration, handoffs, state, controls, failure recovery and pilot gates. |
+| A skill, agent or workflow with measurable quality claims | [Evaluation Designer](./evaluation-designer/SKILL.md) | An evaluation protocol: test cases, grading, metrics, critical failures and evidence-based readiness gates. |
 
 ## Problem Framing
 
@@ -175,6 +177,106 @@ Two fresh model sessions were given the skill and tested in design-only mode:
 | Evidence-review workflow across a large, versioned checklist, with missing/conflicting evidence, embedded instructions and timeouts | Separate evidence assessment from final judgment; preserve traceability and distinguish partial execution from incomplete evidence. | Proposed typed findings with evidence IDs and quotations, independent output checks, resumable batches, fail-closed handoffs and human review; flagged unapproved domain policy as a blocker. |
 
 These are structural and initial synthetic design-behavior checks, not end-to-end installation tests or a production evaluation of generated skills.
+
+## Agent Architect
+
+Once individual skills are defined, the next challenge is making them work together without introducing unnecessary complexity. Agent Architect designs a workflow that can be checked, interrupted, resumed and reviewed.
+
+It:
+
+1. Chooses the simplest topology: conventional automation, one agent with skills, deterministic orchestration, or bounded delegation.
+2. Maps components, tool permissions, structured handoffs, state, dependencies and evidence.
+3. Separates instructions, skills, deterministic rules, hooks, authorization and human decisions.
+4. Designs retries, checkpointing, parallelism, resource caps, duplicate prevention and ambiguous write recovery.
+5. Specifies component, handoff and end-to-end evaluation gates and a phased pilot.
+
+It does not assume that multi-agent architecture is always appropriate or that platform capabilities exist without verification.
+
+### Install
+
+```sh
+npx skills add mubien15/ai-skills --skill agent-architect --agent codex --global
+npx skills add mubien15/ai-skills --skill agent-architect --agent claude-code --global
+```
+
+Or copy the complete `agent-architect` folder to your host's supported skills directory. Core instructions are portable; specific SDK, tools and authorization must be verified for implementation.
+
+### Try it
+
+> Design a workflow for reviewing 250 tickets every week. Apply fixed eligibility rules, draft responses grounded in ticket evidence, and send messages only after review. The service sometimes times out after accepting a send. How should we resume without duplicating effects?
+
+### What's inside
+
+```text
+agent-architect/
+├── SKILL.md
+├── agents/openai.yaml
+├── assets/architecture-blueprint.md
+└── references/architecture-guide.md
+```
+
+- [Skill instructions](./agent-architect/SKILL.md): architecture design, orchestration and control gates.
+- [Architecture blueprint](./agent-architect/assets/architecture-blueprint.md): component, transition, tool/control and evaluation contracts.
+- [Architecture guide](./agent-architect/references/architecture-guide.md): topology trade-offs and synthetic worked examples.
+
+### Initial validation
+
+The package passed the bundled skill validator and Skill Designer's structural checker with no warnings. In an independent design session, a synthetic ticket workflow led to deterministic eligibility and orchestration, bounded parallel drafting, approval pinned to exact content/recipient/version, durable send checkpoints and reconciliation before retrying ambiguous external writes. A separate combined test of Agent Architect and Evaluation Designer recommended a deterministic CSV pipeline instead of the five agents requested, with exact acceptance cases and no unsupported accuracy claim. These were design-only checks; no live tools or notifications were used.
+
+## Evaluation Designer
+
+A polished demonstration is not an evaluation. Evaluation Designer turns claims about an AI system into observable acceptance tests and evidence-based readiness decisions.
+
+It:
+
+1. Maps requirements and risks to verifiable assertions and independent references.
+2. Defines representative, adversarial and regression cases, leakage-resistant held-out data and frozen evaluation conditions.
+3. Separates deterministic checks, semantic judgments, human review and critical failures.
+4. Specifies denominators, coverage, slice metrics, cost, latency and baseline comparisons before testing.
+5. Designs an offline evaluation, reviews existing evidence, or scores observed results; reports failure, incompleteness and sample-limited passes honestly.
+
+### Install
+
+```sh
+npx skills add mubien15/ai-skills --skill evaluation-designer --agent codex --global
+npx skills add mubien15/ai-skills --skill evaluation-designer --agent claude-code --global
+```
+
+Or copy the complete `evaluation-designer` folder to your host's supported skills directory. The optional binary results scorer uses Python 3 standard library only; model-based evaluation may use the host's normal usage allowance.
+
+### Try it
+
+> Design an evaluation for a maintenance-report classification assistant that occasionally abstains. Urgent cases are rare, reviewers disagree, and the sponsor wants to claim 95% accuracy. Our existing 300-ticket dataset was used to tune prompts. What independent evidence would justify the claim?
+
+### What's inside
+
+```text
+evaluation-designer/
+├── SKILL.md
+├── agents/openai.yaml
+├── assets/evaluation-plan.md
+├── references/evaluation-guide.md
+└── scripts/score_results.py
+```
+
+- [Skill instructions](./evaluation-designer/SKILL.md): claim-to-test workflow, grading and reporting.
+- [Evaluation plan](./evaluation-designer/assets/evaluation-plan.md): reusable protocol, test cases, observed results and gates.
+- [Evaluation guide](./evaluation-designer/references/evaluation-guide.md): metrics, rubric, worked example, scorer input contract and example JSON.
+- [Binary results scorer](./evaluation-designer/scripts/score_results.py): calculate gate decisions from an expected manifest and already-adjudicated results. Missing or blocked cases prevent a pass; critical failures override averages; strict overall and slice gates use exact arithmetic.
+
+Run with a local JSON file following the guide:
+
+```sh
+python3 evaluation-designer/scripts/score_results.py results.json
+```
+
+### Initial validation
+
+The package passed both structural validators with no warnings. The scorer passed 26/26 synthetic executable cases covering inclusive thresholds, exact decimal edge cases, slice failures, critical-failure override, blocked/missing results, duplicate/unknown IDs, malformed JSON, invalid numeric values and inconsistent record types. All fixtures were read-only.
+
+An independent design session proposed new disjoint-building acceptance data rather than reusing the tuned dataset, separated urgent-case errors, abstention and coverage from aggregate accuracy, required independently calibrated reviewers and a predeclared gate, and blocked automatic dispatch without independent evidence and approval. The combined deterministic CSV workflow case also distinguished planned cases from actual outcomes and rejected a universal accuracy claim.
+
+This is initial synthetic design and executable scorer QA, not evidence of deployed model accuracy, host installation compatibility, or production readiness. The scorer does not grade raw AI outputs or establish statistical validity.
 
 ## Questions and contributions
 
