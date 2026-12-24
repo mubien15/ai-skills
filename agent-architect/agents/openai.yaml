@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Architect"
+  short_description: "Design reliable, testable agent workflows"
+  default_prompt: "Use $agent-architect to design the simplest reliable architecture for this workflow, including handoffs, tools, safeguards, and evaluation."
