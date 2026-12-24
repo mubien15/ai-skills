@@ -1,6 +1,7 @@
 ---
 name: skill-designer
-description: "Design, build, review, or refine a reusable AI skill from a validated use case, problem brief, process, sample input/output, or existing skill. Use for workflow decomposition, skill specifications, SKILL.md packages, input/output contracts, rules versus model reasoning, and skill acceptance tests. Do not use for unconstrained agent architecture, production deployment, or a one-off answer that does not need a reusable workflow."
+description: "Design, build, review, or refine a reusable AI skill from a validated use case, problem brief, process, sample input/output, or existing skill. Use for skill specifications, SKILL.md packages, skill boundaries, input/output contracts, and skill acceptance tests. Do not use to decide whether an idea is worth building or needs AI, to coordinate several skills or agents, for production deployment, or for a one-off answer that does not need a reusable workflow."
+license: MIT
 ---
 
 # Skill Designer
@@ -39,7 +40,7 @@ Use [design guidance](references/design-guide.md) to decide which parts belong i
 
 For design-only tasks, supply the completed specification, proposed file tree, and evaluation cases. For create/review tasks, supply or write actual files as authorized; inspect existing files first and avoid overwriting unrelated work.
 
-- `SKILL.md`: required portable YAML frontmatter with `name` and specific `description` (use a single-line scalar, quoted when needed). Body: imperative sequence, boundary, input checks, reasoning rules, exception paths, output format and final checks. Keep essential instructions directly visible. Add precise positive/negative trigger cues to the description.
+- `SKILL.md`: required YAML frontmatter with `name` and a specific `description` of at most 1024 characters (quoted when needed). `license`, `compatibility`, `metadata` and `allowed-tools` are optional. Body: imperative sequence, boundary, input checks, reasoning rules, exception paths, output format and final checks. Keep essential instructions directly visible. Add precise positive/negative trigger cues to the description.
 - `references/`: optional authoritative details, policy/rules or examples loaded only when needed. Keep links direct and relative to the skill root; identify the rule source/version and do not reproduce sensitive or proprietary material.
 - `assets/`: optional reusable output templates or schemas; use only if they remove ambiguity.
 - `scripts/`: optional small, reviewable executable helpers, used only where repeatable deterministic logic adds value. Document run command, dependencies, inputs/outputs, errors, side effects and limits. Use fixtures, not credentials or live personal/business data.
@@ -60,9 +61,9 @@ Define success checks tied to observable outputs, not confidence or perceived po
 - a near-miss/out-of-scope invocation;
 - a failed dependency or unauthorized action if applicable.
 
-Classify deterministic checks (exact, executable where practical), semantic checks (review by a rubric or independent reference), and human review where necessary. Require zero critical failures in the selected pilot sample before considering further testing; matching a finite test set does not prove absence of future failures. If an aggregate score is meaningful, define denominator, scoring and threshold in advance; otherwise report individual results.
+Classify deterministic checks (exact, executable where practical), semantic checks (review by a rubric or independent reference), and human review where necessary. Require zero critical failures in the selected pilot sample before expanding the pilot or releasing; if one occurs, fix it and test again. Matching a finite test set does not prove absence of future failures. If an aggregate score is meaningful, define denominator, scoring and threshold in advance; otherwise report individual results.
 
-Use `python3 scripts/check_skill.py /path/to/generated-skill` from this skill's directory for an optional portable structural check of the generated package. Read [design guidance](references/design-guide.md) for what the checker supports. Run a host-specific validator when available; run scripts against fixtures, and forward-test the actual skill on fresh tasks, without telling the test executor the expected answers. Do not run a generated skill or helper against a live system without authorization. Capture actual results and distinguish static review, simulated behavior, executable tests and unrun checks. Never label a simulation as production validation or a passing static check as proof of model accuracy.
+For an optional structural check of the generated package, run `python3 "<skill-folder>/scripts/check_skill.py" "/path/to/generated-skill"`, where `<skill-folder>` is the full path of the folder containing this SKILL.md. The working directory is usually the user's project, so a relative path will not find the script. Read [design guidance](references/design-guide.md) for what the checker supports. Run a host-specific validator when available; run scripts against fixtures, and forward-test the actual skill on fresh tasks, without telling the test executor the expected answers. Do not run a generated skill or helper against a live system without authorization. Capture actual results and distinguish static review, simulated behavior, executable tests and unrun checks. Never label a simulation as production validation or a passing static check as proof of model accuracy.
 
 ## 6. Hand off with a clear readiness decision
 

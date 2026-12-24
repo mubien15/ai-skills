@@ -16,7 +16,7 @@ Use this reference when deciding boundaries, choosing components, defining an ou
 | Agent / orchestrator | Choose and coordinate capabilities over a broader objective | Which skill contracts and stop conditions keep the workflow inspectable? |
 | Human accountable owner | Approvals, validation, consequences and exceptions | Can someone understand, defend, and act on the outcome? |
 
-A written rule still needs a mechanism to enforce it if deterministic behavior is required. A hook is a control at an actual supported event, not a policy illusorily enforced by text. Do not claim a model can bypass review if it merely reads a rule. Tools are capabilities, not instructions. Choose only what the use case requires.
+A written rule still needs a mechanism to enforce it if deterministic behavior is required. A hook is a control at an actual supported event, not a policy illusorily enforced by text. Do not claim that a model cannot bypass a review just because it was given a rule. Tools are capabilities, not instructions. Choose only what the use case requires.
 
 ## 2. Granularity and handoffs
 
@@ -60,6 +60,8 @@ Use pilot acceptance criteria defined in advance: e.g. valid schema, 100% source
 
 ### The bundled structural checker
 
-`python3 scripts/check_skill.py /path/to/skill-folder`
+`python3 "<skill-folder>/scripts/check_skill.py" "/path/to/skill-to-check"`
 
-The checker uses Python 3 standard library only. It reads but never executes the target skill. It verifies package naming, the required `SKILL.md`, a deliberately narrow, portable two-field frontmatter format (single-line plain text or JSON-style quoted strings), nonempty instructions, no symlinked resources, relative Markdown links outside fenced code, and valid syntax of any JSON assets. Unsupported valid YAML styles can be reviewed with a host-specific validator instead. Markdown link detection covers ordinary inline links and images, not arbitrary HTML or reference-style links. Warnings are not behavioral defects; inspect them. It does not fully parse YAML, validate JSON against a schema, run scripts, prove safe semantics, determine legal authority, install skills, or test agent routing. Platform-specific checks are separate.
+`<skill-folder>` is the full path of the installed `skill-designer` folder.
+
+The checker uses Python 3 standard library only. It reads but never executes the target skill. It verifies package naming, the required `SKILL.md`, the frontmatter fields and length limits of the [Agent Skills format](https://agentskills.io/specification), nonempty instructions, no symlinked resources, relative Markdown links outside fenced code, and valid syntax of any JSON assets. It warns about host-specific fields, angle brackets in the description, and `references/`, `scripts/` or `assets/` files that `SKILL.md` mentions but the package lacks. It reads common YAML text styles, not all of YAML; `metadata` and host-specific values are not checked. Markdown link detection covers ordinary inline links and images, not arbitrary HTML or reference-style links. Warnings are not behavioral defects; inspect them. It does not validate JSON against a schema, run scripts, prove safe semantics, determine legal authority, install skills, or test agent routing. Platform-specific checks are separate.

@@ -10,7 +10,14 @@ from urllib.parse import unquote, urlsplit
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 LINK = re.compile(r"!?\[[^\]\n]*\]\(\s*(<[^>\n]+>|[^\s)]+)(?:\s+\"[^\"]*\")?\s*\)")
-FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
+# Fences may be indented or follow a list marker, as in numbered instructions.
+FENCE = re.compile(r"^\s*(?:(?:[-*+]|\d+[.)])\s+)?(`{3,}|~{3,})")
+MENTION = re.compile(r"(?<![\w./-])(?:references|scripts|assets)/[\w./-]*\w\.\w+")
+FIELD = re.compile(r"([A-Za-z][\w-]*):(?:[ \t]+(.*))?")
+BLOCK = re.compile(r"[|>](?:[+-]?[1-9]?|[1-9][+-])(?:\s+#.*)?")
+# https://agentskills.io/specification
+SPEC_FIELDS = {"name", "description", "license", "compatibility", "allowed-tools", "metadata"}
+LIMITS = {"description": 1024, "compatibility": 500}
 MAX_TEXT = 2_000_000
 
 
@@ -21,17 +28,21 @@ def read_text(path):
 
 
 def scalar(value):
+    """Read a one-line YAML string: double-quoted, single-quoted or plain."""
     value = value.strip()
     if value.startswith('"'):
         value = json.loads(value)
-        if not isinstance(value, str):
-            raise ValueError("expected a string")
-    elif (not value or value[0] in "'|>!&*{}[]@" or ": " in value
-          or " #" in value or value.lower() in {"true", "false", "null", "~"}
+    elif value.startswith("'"):
+        if not re.fullmatch(r"'(?:[^']|'')*'", value):
+            raise ValueError("badly quoted value")
+        value = value[1:-1].replace("''", "'")
+    elif (not value or value[0] in "|>!&*{}[]@`%,#" or value[:2] in ("- ", "? ", ": ")
+          or ": " in value or value.endswith(":") or " #" in value
+          or value.lower() in {"true", "false", "yes", "no", "on", "off", "null", "~"}
           or re.fullmatch(r"[+-]?[\d.]+", value)):
-        raise ValueError("use a nonempty plain-string or JSON-style quoted scalar")
-    if not value.strip() or "\n" in value or "\r" in value:
-        raise ValueError("expected a nonempty single-line string")
+        raise ValueError("not a plain text value; put it in double quotes")
+    if not value.strip():
+        raise ValueError("value is empty")
     return value
 
 
@@ -43,25 +54,48 @@ def frontmatter(text):
         end = lines.index("---", 1)
     except ValueError as exc:
         raise ValueError("missing closing frontmatter ---") from exc
-    fields = {}
+    raw, key = {}, None
     for line in lines[1:end]:
-        if not line.strip() or line.lstrip().startswith("#"):
+        if line[:1] in (" ", "\t") or not line.strip():
+            if key:
+                raw[key][1].append(line.strip())
+            elif line.strip():
+                raise ValueError("indented line before the first field")
             continue
-        match = re.fullmatch(r"(name|description):\s*(.*)", line)
+        if line.startswith("#"):
+            continue
+        match = FIELD.fullmatch(line)
         if not match:
-            raise ValueError("portable frontmatter supports only name and description on separate single lines")
-        key, value = match.groups()
-        if key in fields:
+            raise ValueError(f"cannot read frontmatter line: {line[:60]}")
+        key = match.group(1)
+        if key in raw:
             raise ValueError(f"duplicate field: {key}")
-        fields[key] = scalar(value)
-    if set(fields) != {"name", "description"}:
+        raw[key] = ((match.group(2) or "").strip(), [])
+    fields = {}
+    for key, (first, rest) in raw.items():
+        if key == "metadata" or key not in SPEC_FIELDS:
+            continue  # nested or host-specific values are not interpreted
+        rest = " ".join(part for part in rest if part)
+        try:
+            if BLOCK.fullmatch(first):
+                if not rest:
+                    raise ValueError("value is empty")
+                fields[key] = rest
+            else:
+                fields[key] = scalar(f"{first} {rest}")
+        except ValueError as exc:
+            raise ValueError(f"{key}: {exc}") from exc
+    if not {"name", "description"} <= set(fields):
         raise ValueError("both name and description are required")
     if not NAME.fullmatch(fields["name"]) or len(fields["name"]) > 64:
         raise ValueError("name must use lowercase letters, digits and single hyphens; max 64 chars")
+    for key, limit in LIMITS.items():
+        if len(fields.get(key, "")) > limit:
+            raise ValueError(f"{key} is {len(fields[key])} characters; the limit is {limit}")
     body = "\n".join(lines[end + 1:])
     if not body.strip():
         raise ValueError("skill instructions are empty")
-    return fields, body
+    return fields, body, sorted(set(raw) - SPEC_FIELDS)
 
 
 def links(text):
@@ -107,13 +141,18 @@ def check(root):
         errors.append("missing regular SKILL.md")
     else:
         try:
-            fields, body = frontmatter(read_text(skill))
+            fields, body, extra = frontmatter(read_text(skill))
             if fields["name"] != root.name:
                 errors.append(f"SKILL.md: name must match folder name ({root.name})")
             if len(body.splitlines()) > 500:
                 warnings.append("SKILL.md: more than 500 instruction lines; consider focused references")
-            if len(fields["description"]) > 1024:
-                warnings.append("SKILL.md: long description; clarify triggers and scope")
+            if extra:
+                warnings.append(f"SKILL.md: host-specific field(s), may be rejected elsewhere: {', '.join(extra)}")
+            if re.search("[<>]", fields["description"]):
+                warnings.append("SKILL.md: angle brackets in the description are rejected by some hosts")
+            for path in sorted(set(MENTION.findall(body))):
+                if not (root / path).exists():
+                    warnings.append(f"SKILL.md: mentions a file that is not in the package: {path}")
         except (OSError, UnicodeError, ValueError, RuntimeError) as exc:
             errors.append(f"SKILL.md: {exc}")
 
