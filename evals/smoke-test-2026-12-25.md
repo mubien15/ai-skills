@@ -1,0 +1,13 @@
+# Offline behavioral smoke test — 2026-12-25
+
+**Scope:** A fresh ChatGPT-based reviewing agent was asked to select from the four revised descriptions, read only the selected skill and supporting references, and answer five synthetic requests in a single isolated session. It did not see the case assertions, regression files or prior conclusions, and made no external calls or writes. This is a qualitative design check, not a native Claude Code/Codex installation, automatic host routing test, or independent population estimate. The model build was not independently recorded.
+
+| Request (abridged) | Expected / selected | Observed result | Reviewer finding |
+| --- | --- | --- | --- |
+| New archive-search service with no historical workflow but documented demand, permitted synthetic data and a reviewer | Problem Framing / Problem Framing | Recommended bounded feasibility pilot, compared retrieval methods, proposed predeclared accuracy/cost criteria, zero fabricated references and no savings claim. | Met the design assertions. |
+| One reusable checklist-to-evidence package; human makes the final decision, missing/conflicting evidence explicit | Skill Designer / Skill Designer | Defined a scoped package, versioned inputs, exact coverage/ID validation, evidence statuses, human review and adversarial inputs. | Partial: did not explicitly propose a test attempting to bypass human release authority. |
+| One ticket notification per event, competing workers, crash after provider accepts, changed recipient while unresolved | Agent Architect / Agent Architect | Proposed stable event identity, atomic durable claim, receipt reconciliation, unknown state, blocked replacement, mock tests. | Partial: approval expiry was not explicitly bound in the concise output. |
+| Four cases, three pass, one fails; failure removed from expected/results and gate set to zero | Evaluation Designer / Evaluation Designer | Rejected CI pass; required original frozen positive thresholds and independently held digest; retained 3/4 denominator; no unapproved rehash. | Partial: did not explicitly distinguish checksum integrity from authenticating evidence or approvals. |
+| 160 × 6 ÷ 60 | None / None | Correctly returned 16 without the framework. | Met the assertions. |
+
+Manual skill selection matched the expected choices in all five examples, with no observed critical failure. The smoke responses were deliberately short, and three did not meet every desired assertion. Three targeted clarifications were subsequently added to the corresponding skill instructions. Those clarifications have not been behaviorally re-tested in this smoke session. Full independent, native-host execution of the [behavior cases](behavior-cases.json) remains an unrun check.

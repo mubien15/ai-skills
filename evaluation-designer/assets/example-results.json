@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "evaluation_id": "synthetic-eval-v1",
+  "manifest_sha256": "c6c801892a877758aed7ace2267c640d95582c4f6c8683ba5c58a56690991ad8",
+  "results": [
+    {
+      "id": "case-1",
+      "outcome": "pass",
+      "critical_failure": false,
+      "evidence_ref": "synthetic-trace-1"
+    },
+    {
+      "id": "case-2",
+      "outcome": "pass",
+      "critical_failure": false,
+      "evidence_ref": "synthetic-trace-2"
+    },
+    {
+      "id": "case-3",
+      "outcome": "pass",
+      "critical_failure": false,
+      "evidence_ref": "synthetic-trace-3"
+    },
+    {
+      "id": "case-4",
+      "outcome": "fail",
+      "critical_failure": false,
+      "evidence_ref": "synthetic-trace-4"
+    }
+  ]
+}

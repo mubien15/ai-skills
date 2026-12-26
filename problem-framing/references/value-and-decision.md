@@ -6,8 +6,8 @@ Use this reference when comparing use cases, sizing value, selecting metrics, or
 
 For each material claim use one of these labels:
 
-- **Observed:** measured from identifiable records, samples, or direct observation. Include period/sample and limitations.
-- **Reported:** supplied by a process owner or user; not independently measured.
+- **Observed:** substantiated by identifiable, inspectable records, samples, or direct observation. Include period/sample, source and limitations; assess whether a supplied measurement artifact actually supports the claim.
+- **Reported:** stated by a process owner or user without inspectable supporting evidence, including a claim that an otherwise unavailable measurement was performed.
 - **Estimated:** calculated using explicit stated assumptions; show the units and range.
 - **Unknown:** no basis. State how to learn it.
 
@@ -55,7 +55,7 @@ Consider one-time build effort; model/tool per-case cost; engineering and mainte
 | Gate | Question | If not established |
 |---|---|---|
 | Real problem | Is there recurring pain or a substantial consequence, with identified affected users and process owner? | Validate or redirect. |
-| Measured baseline | Is the current state of the primary outcome Observed, not just Reported or Estimated? | Validate: measure a small sample first. |
+| Measurement basis | Is the primary outcome's baseline Observed? If genuinely novel, are the lack of meaningful baseline and absolute feasibility criteria documented? | Validate: measure a representative sample or establish defensible feasibility criteria first. |
 | Worth solving | Does credible net value justify the effort relative to alternatives? | Validate, stop, or choose simpler process improvement. |
 | AI fit | Does AI reasoning materially help beyond a simpler fixed workflow? | Redirect to rules, workflow or ordinary software. |
 | Feasibility | Can we lawfully and appropriately access the inputs, use the required tools, and measure the result? | Resolve constraints or stop. |
@@ -63,6 +63,6 @@ Consider one-time build effort; model/tool per-case cost; engineering and mainte
 
 - **Stop / redirect** when a simple alternative clearly wins, the problem is not material, or an unresolved hard constraint makes the proposed route inappropriate. Say why and suggest a different path if there is one.
 - **Validate** when a decision-critical fact is uncertain but a cheap experiment could resolve it. Specify the evidence required and how it will change the decision.
-- **Pilot** only when all gates are sufficiently evidenced for a small, reversible experiment. State unresolved risks, scope limits, approval requirements and stop conditions. Pilot is not deployment.
+- **Pilot** only when all gates are sufficiently evidenced for a small, reversible experiment. An improvement pilot requires an Observed baseline; a genuinely novel feasibility pilot may establish whether defined absolute criteria can be met without claiming improvement or savings. State unresolved risks, scope limits, approval requirements and stop conditions. Pilot is not deployment.
 
 A single small high-impact use case can pass; broad reach is helpful, not an absolute threshold. Compare options with differing types of benefit in words when a combined numerical score would disguise uncertainty.

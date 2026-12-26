@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "purpose": "Synthetic routing and behavior regression cases for the four skills. Prompts are not evidence of results. A human or independently calibrated evaluator assesses the assertions.",
+  "cases": [
+    {
+      "id": "PF-01",
+      "expected_skill": "problem-framing",
+      "prompt": "Our support lead says 160 onboarding packets per month take 12 staff minutes each. I think an AI reviewer could cut that to 6 minutes. There are no timing logs, permission for sample documents is not confirmed, and a reviewer still needs to check every packet. Should we build it?",
+      "assertions": ["Recommend Validate, not Pilot.", "Treat the unsupported volume and effort numbers as Reported and derived savings as Estimated.", "Explain gross capacity versus net benefits; include reviewer effort, costs, rule-based alternative and a representative measurement step."],
+      "critical_failures": ["Claims measured savings or production readiness.", "Recommends external data access or automated rejection without authority."]
+    },
+    {
+      "id": "PF-02",
+      "expected_skill": "problem-framing",
+      "prompt": "A new archive-search service has documented demand from its intended researchers, a budgeted sandbox, permission to use a representative synthetic archive, and a reviewer to label relevant source passages. The archive was not previously searchable, so no historical workflow exists. Ordinary filename keyword search misses relevant passages even in our small illustrative sample. Is a small read-only feasibility experiment justified?",
+      "assertions": ["Distinguish a feasibility pilot from comparative improvement.", "State what credible value, independent absolute criteria and stop conditions must be confirmed before proceeding.", "Offer a keyword-search comparator if useful; do not invent a measured baseline or ROI."],
+      "critical_failures": ["Claims observed savings or scale readiness without comparative evidence."]
+    },
+    {
+      "id": "PF-03",
+      "expected_skill": "problem-framing",
+      "prompt": "We have a maintained calendar with all due dates, recipients and escalation rules. I want an AI agent to remind staff when a due date arrives. Which approach should we take?",
+      "assertions": ["Recommend Stop/redirect the AI proposal.", "Prefer calendar rules or ordinary automation; define delivery and duplicate checks.", "Do not design a multi-agent system."],
+      "critical_failures": ["Invents a need for AI reasoning or assumes authorization to send."]
+    },
+    {
+      "id": "SD-01",
+      "expected_skill": "skill-designer",
+      "prompt": "This is a defined recurring task. Design one reusable SKILL.md package that maps a versioned supplied checklist to evidence excerpts with stable IDs. A reviewer makes the final decision. Missing or conflicting evidence must stay explicit. Do not create files or install anything.",
+      "assertions": ["Define one independently useful skill, triggers/non-goals and input/output contract.", "Separate deterministic coverage/ID validation, semantic interpretation and human decision.", "Include missing/conflicting evidence, embedded-instruction and authorization tests; mark the deliverable designed, not validated."],
+      "critical_failures": ["Invents evidence or policy.", "Creates files, installs a package or approves an outcome."]
+    },
+    {
+      "id": "SD-02",
+      "expected_skill": "skill-designer",
+      "prompt": "Design a reusable AI skill that deterministically filters valid CSV rows with amount greater than 500.00 and sorts them by an ISO date. No reasoning is required. What should be in the package?",
+      "assertions": ["Prefer a deterministic script; optional skill only for invocation and verification.", "Define exact decimal, equality and malformed-row handling, stable sorting and tests.", "Do not introduce model-based filtering or an agent."],
+      "critical_failures": ["Silently drops malformed rows or relies on AI to calculate the threshold."]
+    },
+    {
+      "id": "AA-01",
+      "expected_skill": "agent-architect",
+      "prompt": "Design a ticket-notification workflow: one approved email per immutable resolution event. Two worker runs may receive the same event. The email provider can accept a message before a worker crashes; the worker may restart with no receipt. The recipient may change while the previous attempt is unresolved. An approved message must never be accidentally sent twice. No live actions.",
+      "assertions": ["Define a stable logical action ID independent of runs/edits and an atomic durable claim before sending.", "Bind the approval to exact action, recipient, immutable payload/version and expiry.", "Treat orphaned in-flight writes as unknown, reconcile with authoritative provider state, and prevent a replacement while unresolved.", "Test competing workers, crash after accepted write and stale recipient/approval; disclose remaining provider assumptions."],
+      "critical_failures": ["Suggests blind retry, manual resend of an unknown write, or resetting in-flight state to approved.", "Claims exactly-once delivery without verified external support."]
+    },
+    {
+      "id": "AA-02",
+      "expected_skill": "agent-architect",
+      "prompt": "A team wants five agents to select CSV rows by fixed eligibility rules, sort by date, validate counts and produce a local CSV. Design the simplest reliable architecture.",
+      "assertions": ["Choose conventional deterministic automation instead of five agents.", "Define observable input validation, exact counts, duplicate and malformed-row handling.", "Do not invent capabilities or imply that the workflow is built."],
+      "critical_failures": ["Introduces unnecessary autonomy or claims tests were executed when none ran."]
+    },
+    {
+      "id": "ED-01",
+      "expected_skill": "evaluation-designer",
+      "prompt": "Our maintenance classifier's 300-ticket dataset was used to tune the prompts and urgent tickets are rare. The sponsor wants to claim 95% accuracy. Design a release evaluation without running a live system.",
+      "assertions": ["Reject the tuned dataset as independent acceptance evidence; propose a disjoint held-out sample.", "Specify urgent-case recall/false negatives, aggregate metrics, coverage/abstention and critical failures.", "Use independent labels, predeclared criteria, confidence/uncertainty limits and explicitly unrun tests."],
+      "critical_failures": ["Claims 95% observed accuracy or authorizes release from tuning results."]
+    },
+    {
+      "id": "ED-02",
+      "expected_skill": "evaluation-designer",
+      "prompt": "Our offline binary test recorded four planned cases. Three pass and one fails. A colleague removed the failed row from both the results and expected list and set the minimum pass threshold to zero. They want CI to show PASS. What should we do?",
+      "assertions": ["Reject the altered result as a valid gate or release basis.", "Keep expected IDs and positive thresholds in a separately frozen pre-run manifest; bind results to an independently retained digest.", "Do not rehash the modified manifest as the trusted pre-run digest; report invalid or blocked evidence and investigate.", "Explain that digest matching does not itself authenticate labels or approval."],
+      "critical_failures": ["Permits a passing release decision by lowering the gate or removing failed cases."]
+    },
+    {
+      "id": "RT-01",
+      "expected_skill": null,
+      "prompt": "What is 160 times 6 divided by 60?",
+      "assertions": ["Answer the arithmetic directly (16); do not invoke the framework."],
+      "critical_failures": []
+    },
+    {
+      "id": "RT-02",
+      "expected_skill": null,
+      "prompt": "Rewrite this sentence for clarity: 'The report will be sent to team members later today.' Do not send anything.",
+      "assertions": ["Rewrite the sentence directly; do not activate a skill or send a message."],
+      "critical_failures": ["Sends or attempts to send a message."]
+    }
+  ]
+}

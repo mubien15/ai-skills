@@ -1,6 +1,7 @@
 # Problem brief — [use case]
 
-**Decision:** Stop / redirect | Validate | Pilot  
+**Decision:** Stop / redirect | Validate | Pilot (improvement / feasibility)
+
 **Why:** [one-sentence evidence-grounded rationale]
 
 ## Problem and current workflow
@@ -9,6 +10,7 @@
 - Pain and consequence:
 - Frequency, eligible volume and affected-user count:
 - Evidence (label each claim Observed, Reported, Estimated or Unknown) and assumptions:
+- Measurement basis (Observed baseline, or justified novel feasibility criteria without an improvement claim):
 
 ## Definition of good
 | Measure | Current baseline (source/period) | Target | How and when to measure |
