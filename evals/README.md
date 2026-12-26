@@ -25,4 +25,4 @@ Preserve all attempts; investigate disagreement with an independent reviewer. Ad
 
 ## Recorded smoke check
 
-See the [December 25 qualitative design check](smoke-test-2026-12-25.md) for observed results and limitations, including partial cases. It is not a substitute for native-host tests.
+See the [December 26 repeat](smoke-test-2026-12-26.md) for the latest observed results, and the [December 25 qualitative design check](smoke-test-2026-12-25.md) for the first run, including its partial cases. Neither is a substitute for native-host tests.
