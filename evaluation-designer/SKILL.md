@@ -1,6 +1,6 @@
 ---
 name: evaluation-designer
-description: "Design, review, or run authorized offline evaluations for AI skills, agents, tools and multi-step workflows. Use for acceptance criteria, reference datasets, test fixtures, graders, rubrics, regression and adversarial tests, component and end-to-end checks, failure analysis, evaluation metrics, release gates, and scoring observed results. Do not use to invent results, certify compliance, or run live consequential tests without authorization."
+description: "Design, review, run authorized offline evaluations, or analyze observed results for an AI skill, agent or workflow. Use for independent datasets, graders, rubrics, regression and adversarial tests, evaluation metrics and evidence-based gates. Do not use to define the underlying business opportunity or architecture, invent results, certify compliance, or run live consequential tests without authorization."
 license: MIT
 ---
 
@@ -44,8 +44,8 @@ Select metrics that match the claim. Define exact unit, numerator/denominator, d
 Specify minimum coverage, case-level quality gates (including relevant strata), critical-failure gates, latency/cost caps, and baseline comparison with the approved decision owner. Propose a method for setting any unknown threshold; do not treat an arbitrary number as an approved release standard. Require zero observed critical failures in the selected pilot before considering release; finite tests cannot guarantee safety. If the test set lacks required cases or results, block readiness. Distinguish measured results from illustrative calculations.
 
 For small binary case-level record sets, optionally use the bundled read-only scorer:
-`python3 "<skill-folder>/scripts/score_results.py" "/path/to/results.json"`, where `<skill-folder>` is the full path of the folder containing this SKILL.md. The working directory is usually the user's project, so a relative path will not find the script.
-Read the [scorer contract and worked examples](references/evaluation-guide.md) first, including data requirements and decision semantics. Report the printed `decision` and any `warnings`; if no JSON is printed, the scorer did not run and there is no decision. Rubric grades must first be converted to pass or fail as the guide describes. It aggregates already adjudicated outcomes, not raw model responses, does not generate labels, cannot establish population accuracy or judge semantic validity, and cannot authorize deployment.
+`python3 "<skill-folder>/scripts/score_results.py" "/path/to/manifest.json" "/path/to/results.json" --manifest-sha256 "<trusted-pre-run-digest>"`, where `<skill-folder>` is the full path of this skill. Freeze the separate expected-ID and threshold manifest before observing results; record its SHA-256 in a trusted, independently retained configuration. Bind the results to that exact manifest; never compute the trusted digest from an altered post-run manifest. Zero pass-rate gates are invalid. If the pre-run digest cannot be verified, report the scoring check as blocked rather than create a new manifest for convenient results.
+Read the [scorer contract and worked examples](references/evaluation-guide.md) first. Report the printed `decision`, coverage and any `warnings`; without valid JSON there is no decision. Rubric grades must first be adjudicated as the guide describes. In an integrity review, distinguish checksum verification from authenticity of labels, evidence and approval: the scorer checks integrity against the supplied trusted digest and aggregates binary outcomes; it cannot verify when or by whom the digest was recorded, grade raw responses, verify evidence, establish population accuracy, or authorize deployment.
 
 ## 5. Execute or analyze with reproducible evidence
 

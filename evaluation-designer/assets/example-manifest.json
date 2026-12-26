@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "evaluation_id": "synthetic-eval-v1",
+  "minimum_pass_rate": 0.75,
+  "minimum_slice_pass_rates": {
+    "edge": 0.5
+  },
+  "expected": [
+    {
+      "id": "case-1",
+      "slice": "normal"
+    },
+    {
+      "id": "case-2",
+      "slice": "normal"
+    },
+    {
+      "id": "case-3",
+      "slice": "edge"
+    },
+    {
+      "id": "case-4",
+      "slice": "edge"
+    }
+  ]
+}

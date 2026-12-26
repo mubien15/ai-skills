@@ -1,0 +1,3 @@
+# Preserve the exact bytes of the runnable frozen-manifest example on every OS.
+evaluation-designer/assets/example-manifest.json text eol=lf
+evaluation-designer/assets/example-results.json text eol=lf

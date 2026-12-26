@@ -40,8 +40,13 @@ class CheckSkill(unittest.TestCase):
             "description: >\n  Use for demos,\n  on two lines: yes.",
             "description: |-\n  Use for demos.",
             "description: Use for demos\n  across two lines.",
+            "description: Use for demos. # YAML comment",
+            'description: "Use for \\x41."',
+            'description: "Use for demos." # YAML comment',
+            "description: !!str true",
             "description: Use for demos.\nlicense: MIT\ncompatibility: Needs Python 3\nallowed-tools: Read Bash(git:*)",
             "description: Use for demos.\nmetadata:\n  author: someone\n  version: \"1.0\"",
+            "description: Use for demos.\nmetadata: {author: someone, version: '1'}",
             "description: " + "a" * 1024,
         ])
 
@@ -60,6 +65,12 @@ class CheckSkill(unittest.TestCase):
             "description: " + "a" * 1025,
             "description: Use for demos.\ncompatibility: " + "a" * 501,
             "description: Use for demos.\nnot a field",
+            "description: Use for demos.\nmetadata: [a, b]",
+            "description: Use for demos.\nmetadata:\n  version: [oops",
+            "description: Use for demos.\nmetadata:\n  version: 1",
+            "description: Use for demos.\nmetadata:\n  1: value",
+            "description: Use for demos.\nmetadata:\n  author: a\n  author: b",
+            "description: Use for demos.\nmetadata:\n  author: !!python/object/apply:os.system ['echo unsafe']",
         ])
 
     def test_missing_parts(self):
@@ -92,6 +103,28 @@ class CheckSkill(unittest.TestCase):
     def test_json_files(self):
         for content, code in (('{"a": 1}', 0), ("{a: 1}", 1), ('{"a": NaN}', 1)):
             self.assertEqual(self.check(HEAD + "Do it.\n", {"assets/a.json": content})[0], code, content)
+
+    def test_codex_metadata_yaml(self):
+        for content, code in (
+            ("interface:\n  display_name: Demo\n  short_description: Demo test skill\n", 0),
+            ("interface:\n  display_name: [oops", 1),
+            ("interface:\n  display_name: Demo\n  short_description: 1\n", 1),
+            ("interface:\n  display_name: Demo\n", 1),
+            ("interface:\n  display_name: Demo\n  display_name: Duplicate\n  short_description: Demo skill\n", 1),
+        ):
+            with self.subTest(content):
+                self.assertEqual(self.check(HEAD + "Do it.\n", {"agents/openai.yaml": content})[0], code)
+
+    @unittest.skipIf(sys.platform == "win32", "symlinks need extra rights on Windows")
+    def test_explicit_installed_directory_link(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "canonical" / "demo"
+            folder.mkdir(parents=True)
+            (folder / "SKILL.md").write_text(HEAD + "Do it.\n", encoding="utf-8")
+            linked = Path(tmp) / "demo"
+            linked.symlink_to(folder, target_is_directory=True)
+            run = subprocess.run([sys.executable, "-I", str(CHECK), str(linked)], capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
 
     @unittest.skipIf(sys.platform == "win32", "symlinks need extra rights on Windows")
     def test_symlinks(self):

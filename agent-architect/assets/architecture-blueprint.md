@@ -35,6 +35,7 @@
 - Explicit approval scope and invalidation:
 - Untrusted content and tool permissions:
 - Retryable errors, bounded attempts, deadline, cancellation and ambiguous write handling:
+- Stable business-action identity, atomic in-flight claim, immutable provider request key, receipt reconciliation and crash recovery (for consequential writes):
 - Parallelism, batch checkpoint and merge policy; token/cost caps:
 - Observability, privacy and traceability:
 

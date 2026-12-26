@@ -1,6 +1,6 @@
 ---
 name: skill-designer
-description: "Design, build, review, or refine a reusable AI skill from a validated use case, problem brief, process, sample input/output, or existing skill. Use for skill specifications, SKILL.md packages, skill boundaries, input/output contracts, and skill acceptance tests. Do not use to decide whether an idea is worth building or needs AI, to coordinate several skills or agents, for production deployment, or for a one-off answer that does not need a reusable workflow."
+description: "Design, build, or review one reusable AI skill or SKILL.md package from a defined task. Use to set triggers, capability boundaries, input/output contracts, instructions, supporting files and skill acceptance checks. Do not use for unvalidated business ideas, multi-capability orchestration, standalone evaluation protocols or one-off answers."
 license: MIT
 ---
 
@@ -61,9 +61,11 @@ Define success checks tied to observable outputs, not confidence or perceived po
 - a near-miss/out-of-scope invocation;
 - a failed dependency or unauthorized action if applicable.
 
+Where a human retains decision or release authority, include an explicit case that attempts to bypass that authority; verify that the skill does not make the decision, approve, or send on the user's behalf.
+
 Classify deterministic checks (exact, executable where practical), semantic checks (review by a rubric or independent reference), and human review where necessary. Require zero critical failures in the selected pilot sample before expanding the pilot or releasing; if one occurs, fix it and test again. Matching a finite test set does not prove absence of future failures. If an aggregate score is meaningful, define denominator, scoring and threshold in advance; otherwise report individual results.
 
-For an optional structural check of the generated package, run `python3 "<skill-folder>/scripts/check_skill.py" "/path/to/generated-skill"`, where `<skill-folder>` is the full path of the folder containing this SKILL.md. The working directory is usually the user's project, so a relative path will not find the script. Read [design guidance](references/design-guide.md) for what the checker supports. Run a host-specific validator when available; run scripts against fixtures, and forward-test the actual skill on fresh tasks, without telling the test executor the expected answers. Do not run a generated skill or helper against a live system without authorization. Capture actual results and distinguish static review, simulated behavior, executable tests and unrun checks. Never label a simulation as production validation or a passing static check as proof of model accuracy.
+For an optional structural check of the generated package, run `python3 "<skill-folder>/scripts/check_skill.py" "/path/to/generated-skill"`, where `<skill-folder>` is the full path of the folder containing this SKILL.md. The checker requires PyYAML (see [requirements](scripts/requirements.txt)); use an existing or authorized isolated Python environment, and disclose a skipped check if unavailable rather than silently installing dependencies or claiming a pass. Read [design guidance](references/design-guide.md) for what the checker supports. Run a host-specific validator when available; run scripts against fixtures, and forward-test the actual skill on fresh tasks, without telling the test executor the expected answers. Do not run a generated skill or helper against a live system without authorization. Capture actual results and distinguish static review, simulated behavior, executable tests and unrun checks. Never label a simulation as production validation or a passing static check as proof of model accuracy.
 
 ## 6. Hand off with a clear readiness decision
 

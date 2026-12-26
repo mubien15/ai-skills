@@ -19,6 +19,7 @@
 - Population / sampling / case diversity and hard cases:
 - Synthetic / authorized data, redaction, version, source and labels:
 - Development, calibration and held-out split; group leakage controls:
+- Frozen manifest identity, version, independently retained pre-run SHA-256 and approval owner (when using binary gates):
 - Repeats, randomization and configuration; independence and limitations:
 
 | Case ID / slice | Input / fixture / versions | Expected assertions and reference | Critical failure conditions | Method / pass criteria |

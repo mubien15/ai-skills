@@ -36,4 +36,10 @@ All organizations, cases, values and outcomes below are fictional. These cases s
 
 **Ask:** "Only two people perform a consequential evidence review. Is that too small for AI?"
 
-**Response:** No. Reach is one factor; consequence and quality of decisions can matter more. Ask what errors look like, how often the review happens, whether evidence is accessible and what independent review means. If the need is evidenced, inputs are permitted, rule-based checks cannot cover interpretation, and all outputs remain traceable and subject to authorized review, a limited read-only pilot may be reasonable. Otherwise validate or redirect. Never assume a low-volume high-impact task is low risk.
+**Response:** No. Reach is one factor; consequence and quality of decisions can matter more. Ask what errors look like, how often the review happens, whether evidence is accessible and what independent review means. If the need and measured primary-outcome baseline are evidenced, inputs are permitted, rule-based checks cannot cover interpretation, and all outputs remain traceable and subject to authorized review, a limited read-only pilot may be reasonable. Otherwise validate or redirect. Never assume a low-volume high-impact task is low risk.
+
+## Example 4 — A new capability, not an improvement claim
+
+**Ask:** "A small team has documented demand for an entirely new, read-only archive search service. There is no existing workflow to benchmark. We have permission to use a representative synthetic archive and a reviewer can label the expected answers. Is an experiment worth running?"
+
+**Decision:** A bounded feasibility pilot may be justified if value and AI fit are credible and the owner agrees to absolute acceptance criteria (e.g., independently verified source matches, explicit abstention when evidence is absent, zero fabricated references in the selected test set) before the run. Compare against ordinary keyword search where useful. No claim of time saved, ROI or readiness to scale follows from this pilot. If demand, permissions, reviewer availability or acceptance criteria are actually missing, choose Validate instead.

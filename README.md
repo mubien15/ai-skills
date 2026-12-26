@@ -8,6 +8,30 @@ My background in risk consulting and corporate law shapes the way I approach AI:
 
 [Website](https://mubienahsan.com) · [Frozen Truth — free newsletter](https://mubienahsan.com/frozentruth) · [LinkedIn](https://www.linkedin.com/in/mubienahsan)
 
+## How the skills work together
+
+Use the framework to move from an idea to an evidence-led decision. Each skill is independently usable; skip architecture design when a single capability is sufficient. Evaluation starts during design and feeds discoveries back into earlier decisions.
+
+```mermaid
+flowchart TD
+    P["Problem Framing<br/>Should we build it?"]
+    S["Skill Designer<br/>What should one capability do?"]
+    A["Agent Architect<br/>How do capabilities work together?"]
+    E["Evaluation Designer<br/>How do we know it works?"]
+    P -->|"Pilot-ready problem brief"| S
+    P -->|"Several capabilities already scoped"| A
+    S -->|"Multiple skills or tools"| A
+    S -->|"One standalone capability"| E
+    A -->|"Blueprint and testable claims"| E
+    E -.->|"Evidence informs refinement"| P
+    classDef stage fill:#FAF3E8,stroke:#B55328,color:#25211E,stroke-width:1.5px
+    classDef evaluation fill:#B55328,stroke:#923C1B,color:#FFFFFF,stroke-width:1.5px
+    class P,S,A stage
+    class E evaluation
+```
+
+Problem Framing can also stop or redirect the idea, or request validation before design. An evaluation pass supports an accountable decision; it does not itself authorize rollout.
+
 ## Skills
 
 | Start with | Use | What you get |
@@ -21,15 +45,19 @@ My background in risk consulting and corporate law shapes the way I approach AI:
 
 ## Checks you can run
 
-The two bundled scripts have automated tests in [`tests/`](./tests). They need only Python 3 and never call a model:
+The bundled scripts have automated tests in [`tests/`](./tests). They never call a model. Use Python 3.9+ and an isolated environment with the structural checker's pinned PyYAML dependency:
 
 ```sh
 git clone https://github.com/mubien15/ai-skills.git
 cd ai-skills
-python3 -m unittest discover tests
+python3 -m venv .venv
+# macOS/Linux (on Windows, activate .venv with your shell's activate script)
+source .venv/bin/activate
+python -m pip install -r skill-designer/scripts/requirements.txt
+python -m unittest discover tests
 ```
 
-The tests cover the scripts, the package structure and the license copies. They do not measure how well a model follows the skills. The model sessions described below were small, synthetic design checks, and their transcripts are not published, so treat them as notes rather than evidence.
+The tests cover the scripts, package structure, release fixtures, and license copies. See [behavioral evaluation cases and installation checks](./evals/README.md) for a reproducible offline acceptance protocol. Automated structural and script tests do not measure how well a model follows the skills. The initial model sessions described below were small, synthetic design checks; their original transcripts are not published, so treat them as notes rather than evidence. See [changelog](./CHANGELOG.md) for the release changes.
 
 ## Problem Framing
 
@@ -42,7 +70,7 @@ This skill acts as a structured thinking partner, not a requirements generator. 
 3. Quantifies net potential value when there is enough evidence, including the work that remains human.
 4. Determines which steps may be removed, handled by rules, assisted by AI, or retained under human accountability.
 5. Examines feasibility, dependencies, data, evaluation and failure paths.
-6. Recommends a small, evidence-led next step: **stop or redirect, validate, or pilot**. A pilot needs a measured baseline; numbers someone only reported lead to "validate" first.
+6. Recommends a small, evidence-led next step: **stop or redirect, validate, or pilot**. An improvement pilot needs an evidenced measured baseline; unsupported reported numbers lead to validation. A genuinely new capability may instead have a bounded feasibility pilot with absolute criteria, without an improvement claim.
 
 It will not assume that AI is needed or produce code unless asked separately. A missing baseline or uncertain business case is a reason to gather evidence, not invent an ROI.
 
@@ -50,7 +78,7 @@ It will not assume that AI is needed or produce code unless asked separately. A 
 
 The skill is a portable Markdown package. It does not require an API key, paid third-party service, or custom script; running it in a model may still use that service's normal usage allowance.
 
-**Codex or Claude Code** (with Node.js and Git available):
+**Codex or Claude Code** (with Node.js 22.20+ and Git available for the skills CLI):
 
 ```sh
 npx skills add mubien15/ai-skills --skill problem-framing --agent codex --global
@@ -132,7 +160,7 @@ A skill is a reusable procedure, not necessarily an agent. If deterministic auto
 
 ### Install
 
-With Node.js and Git available:
+With Node.js 22.20+ and Git available:
 
 ```sh
 npx skills add mubien15/ai-skills --skill skill-designer --agent codex --global
@@ -144,7 +172,7 @@ For Claude Code:
 npx skills add mubien15/ai-skills --skill skill-designer --agent claude-code --global
 ```
 
-Or copy the complete `skill-designer` folder to a skills directory supported by your host. The core workflow requires no custom API keys or paid third-party service; the optional structural checker uses Python 3's standard library. Host and model usage limits still apply.
+Or copy the complete `skill-designer` folder to a skills directory supported by your host. The core workflow requires no custom API keys or paid third-party service; the optional structural checker uses Python 3 and the pinned PyYAML dependency in its scripts folder. Host and model usage limits still apply.
 
 ### Try it
 
@@ -164,7 +192,9 @@ skill-designer/
 ├── references/
 │   ├── design-guide.md
 │   └── examples.md
-└── scripts/check_skill.py
+└── scripts/
+    ├── check_skill.py
+    └── requirements.txt
 ```
 
 - [Skill instructions](./skill-designer/SKILL.md): design workflow and readiness gates.
@@ -176,14 +206,15 @@ skill-designer/
 Run the checker from the cloned repository:
 
 ```sh
+python3 -m pip install -r skill-designer/scripts/requirements.txt
 python3 skill-designer/scripts/check_skill.py skill-designer
 ```
 
-Or pass the folder of a skill you have created. It checks the frontmatter fields and length limits of the [Agent Skills format](https://agentskills.io/specification), folder/name consistency, files that are mentioned but missing, ordinary relative Markdown links, unsafe linked paths, symlinks and JSON syntax. A structural pass does not verify model behavior, policy correctness, JSON Schema semantics or safe execution.
+Run the installation command in an isolated Python environment (see Checks you can run above), or pass an existing skill folder to the checker. It uses a safe YAML parser with duplicate-key checks, validates the core frontmatter and metadata types of the [Agent Skills format](https://agentskills.io/specification), common Codex UI metadata when present, folder/name consistency, mentioned files, ordinary relative Markdown links, unsafe internal symlinks and JSON syntax. A structural pass does not verify model behavior, policy correctness, JSON Schema semantics or safe execution.
 
 ### Initial validation
 
-The structural checker is covered by [automated tests](./tests/test_check_skill.py): valid and invalid frontmatter, length limits, names, missing/escaping/absolute links, malformed JSON, fenced code and symlinks.
+The structural checker is covered by [automated tests](./tests/test_check_skill.py): valid and malformed YAML, duplicate keys, metadata types, comments and escapes, length limits, names, common Codex metadata, missing/escaping/absolute links, malformed JSON, fenced code and installed directory links/internal symlinks.
 
 Two fresh model sessions were given the skill and tested in design-only mode:
 
@@ -204,7 +235,7 @@ It:
 2. Maps components, tool permissions, structured handoffs, state, dependencies and evidence.
 3. Separates instructions, skills, deterministic rules, hooks, authorization and human decisions.
 4. Designs retries, checkpointing, parallelism, resource caps, duplicate prevention and ambiguous write recovery.
-5. Specifies component, handoff and end-to-end evaluation gates and a phased pilot.
+5. Specifies component, handoff and end-to-end evaluation gates and a phased pilot, including stable business-action identities, durable atomic claims and crash reconciliation for consequential writes.
 
 It does not assume that multi-agent architecture is always appropriate or that platform capabilities exist without verification.
 
@@ -275,25 +306,33 @@ evaluation-designer/
 ├── SKILL.md
 ├── LICENSE
 ├── agents/openai.yaml
-├── assets/evaluation-plan.md
+├── assets/
+│   ├── evaluation-plan.md
+│   ├── example-manifest.json
+│   └── example-results.json
 ├── references/evaluation-guide.md
 └── scripts/score_results.py
 ```
 
 - [Skill instructions](./evaluation-designer/SKILL.md): claim-to-test workflow, grading and reporting.
 - [Evaluation plan](./evaluation-designer/assets/evaluation-plan.md): reusable protocol, test cases, observed results and gates.
-- [Evaluation guide](./evaluation-designer/references/evaluation-guide.md): metrics, rubric, worked example, scorer input contract and example JSON.
-- [Binary results scorer](./evaluation-designer/scripts/score_results.py): calculate gate decisions from an expected manifest and already-adjudicated results. Missing or blocked cases prevent a pass; critical failures override averages; gates that cannot fail are flagged; strict overall and slice gates use exact arithmetic.
+- [Evaluation guide](./evaluation-designer/references/evaluation-guide.md): metrics, rubric, worked example, frozen-manifest scorer contract and runnable separate example files.
+- [Binary results scorer](./evaluation-designer/scripts/score_results.py): calculate gate decisions from a separately frozen manifest and already-adjudicated results, verified against a trusted pre-run SHA-256. Missing or blocked cases prevent a pass; critical failures override averages; zero thresholds are invalid; strict positive overall and slice gates use exact arithmetic.
 
-Run with a local JSON file following the guide:
+Try the fictional, sample-limited binary gate from a repository clone:
 
 ```sh
-python3 evaluation-designer/scripts/score_results.py results.json
+python3 evaluation-designer/scripts/score_results.py \
+  evaluation-designer/assets/example-manifest.json \
+  evaluation-designer/assets/example-results.json \
+  --manifest-sha256 c6c801892a877758aed7ace2267c640d95582c4f6c8683ba5c58a56690991ad8
 ```
+
+For a real evaluation, record the exact manifest's SHA-256 independently before observing results. Pass that trusted digest along with the frozen manifest and the separate results file. The checksum detects changes relative to the trusted value; it does not prove prior approval or authenticate the evaluation evidence. See the [scorer contract](./evaluation-designer/references/evaluation-guide.md) for the full procedure.
 
 ### Initial validation
 
-The package passes the structural checker with no warnings. The scorer is covered by [automated tests](./tests/test_score_results.py): inclusive thresholds, exact decimals, slice failures, critical-failure override, blocked/missing results, weak-gate warnings, duplicate/unknown IDs, malformed JSON, invalid values and wrong commands.
+The package passes the structural checker with no warnings. The scorer is covered by [automated tests](./tests/test_score_results.py): inclusive thresholds, exact decimals, slice failures, critical-failure override, blocked/missing results, zero-threshold rejection, warning on ungated failing slices, frozen manifest tampering, mismatched evaluation IDs and digests, duplicate/unknown IDs, malformed JSON, invalid values and wrong commands.
 
 An independent design session proposed new disjoint-building acceptance data rather than reusing the tuned dataset, separated urgent-case errors, abstention and coverage from aggregate accuracy, required independently calibrated reviewers and a predeclared gate, and blocked automatic dispatch without independent evidence and approval. The combined deterministic CSV workflow case also distinguished planned cases from actual outcomes and rejected a universal accuracy claim.
 

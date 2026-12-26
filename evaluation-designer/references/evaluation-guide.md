@@ -54,42 +54,55 @@ Claim: produce preliminary findings for each versioned checklist item, grounded 
 
 Separate known critical failures (fabricated evidence, concealed conflict where required, unauthorized release, false completion) from ordinary quality misses, per approved policy. Set quality and review-effort thresholds with the owner before acceptance. Use deterministic validators and qualified human semantic review; measure latency/cost on repeated bounded cases if operationally relevant. These are proposed cases, not observed results.
 
-## Bundled binary results scorer
+## Bundled frozen-manifest binary scorer
+
+The read-only scorer aggregates independently adjudicated binary outcomes using Python 3's standard library. It requires **two separate UTF-8 JSON files (up to 5 MB each)** and a trusted SHA-256 captured before evaluation. It writes summary JSON to stdout, never modifies files or calls a model.
+
+### Before the run: freeze the manifest
+
+Create a manifest matching [the runnable example](../assets/example-manifest.json). Its exact keys are:
+
+- `schema_version`: integer `1`.
+- `evaluation_id`: unique nonempty trimmed string.
+- `minimum_pass_rate`: finite JSON number greater than zero and at most 1 (inclusive upper bound).
+- `minimum_slice_pass_rates`: object mapping relevant slice names to positive rates, or an empty object when no slice gates are appropriate. Zero gates are invalid because they cannot fail.
+- `expected`: nonempty list of unique expected records, each with string `id` and `slice`. Each expected unit occupies one mutually exclusive slice; use distinct case-run IDs for repetitions. For overlapping strata, use separate analyses; don't pool them as additional observations.
+
+Freeze case IDs, references, adjudication rules, system versions and thresholds with the authorized evaluation owner. Independently record the manifest's exact-byte SHA-256 **before** any results are collected, for example:
 
 ```sh
-python3 "<skill-folder>/scripts/score_results.py" "/path/to/results.json"
+python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' manifest.json
 ```
 
-`<skill-folder>` is the full path of the installed `evaluation-designer` folder. From a clone of the repository, `python3 evaluation-designer/scripts/score_results.py results.json` also works.
+Keep that digest in a trusted, independently retained evaluation record, versioned configuration, or protected CI gate. The file's schema does not establish whether thresholds are appropriate, approvals genuine, or the dataset representative. Do not regenerate the trusted digest from a changed file after observing results. An amended protocol needs a new evaluation ID and approval before a new evaluation; it is not the original gate.
 
-The script uses only Python 3 standard library, reads a local UTF-8 JSON document (max 5 MB), writes JSON to stdout, performs no model calls and never modifies records. It accepts the exact keys shown below. All IDs/evidence references are nonempty strings without leading/trailing whitespace. Rates are finite JSON numbers in [0,1], inclusive; comparisons use exact decimal rational arithmetic, not rounded displayed rates. Freeze the manifest before the run; use one unique ID per predeclared unit (for repeats, unique case-run ID; group repetitions separately in your analysis). Every expected unit has one mutually exclusive slice. If a slice gate is needed, include it; all declared slice gates must correspond to a nonempty manifest slice. For overlapping or complex multi-label strata use separate independent analyses; do not pool them as extra observations.
+### After the run: record observations separately
 
-```json
-{
-  "evaluation_id": "synthetic-eval-v1",
-  "minimum_pass_rate": 0.75,
-  "minimum_slice_pass_rates": {"edge": 0.5},
-  "expected": [
-    {"id": "case-1", "slice": "normal"},
-    {"id": "case-2", "slice": "normal"},
-    {"id": "case-3", "slice": "edge"},
-    {"id": "case-4", "slice": "edge"}
-  ],
-  "results": [
-    {"id": "case-1", "outcome": "pass", "critical_failure": false, "evidence_ref": "trace-1"},
-    {"id": "case-2", "outcome": "pass", "critical_failure": false, "evidence_ref": "trace-2"},
-    {"id": "case-3", "outcome": "pass", "critical_failure": false, "evidence_ref": "trace-3"},
-    {"id": "case-4", "outcome": "fail", "critical_failure": false, "evidence_ref": "trace-4"}
-  ]
-}
+Create a results document matching [the runnable example](../assets/example-results.json). Its exact top-level keys are `schema_version` (integer 1), `evaluation_id` (the manifest's ID), `manifest_sha256` (the recorded lowercase SHA-256), and `results` (one record per observed case). Each record contains the case's `id`, `outcome` (`pass`, `fail`, or `blocked`), Boolean `critical_failure`, and nonempty trimmed `evidence_ref`. Keep the original adjudication. If a known critical failure occurred, mark fail and critical_failure true, even if other evidence is unresolved. Unknown adjudication is blocked or missing, never a pass. The scorer cannot authenticate evidence references or adjudication.
+
+```sh
+python3 "<skill-folder>/scripts/score_results.py" manifest.json results.json --manifest-sha256 "<trusted-pre-run-digest>"
 ```
 
-This fictional manifest passes the binary gate on the evaluated sample: 3/4 overall and 1/2 edge. It is not an empirical model result or a recommended universal threshold.
+`<skill-folder>` is the full path of the installed evaluation-designer folder. Provide the original pre-run digest independently of the results document: the scorer verifies the manifest bytes, evaluation ID, schema version, and the results' digest before computing a decision. If the verified digest is unavailable or mismatched, the scorer returns invalid input, not pass. A digest provides integrity relative to a trusted record, not proof of prior approval or immutability of storage; someone able to rewrite the authoritative record can still circumvent this control.
 
-- Valid outcomes: `pass`, `fail`, `blocked`. If a known critical failure occurred, outcome must be fail and critical_failure true (even if other evidence is unresolved). Unknown or missing adjudication is blocked, not a pass. Each result needs a trace reference; the script cannot independently verify that reference.
-- Expected IDs cannot be duplicated; unknown or duplicate result IDs, unknown slice gates, invalid fields/rates/types and nonstandard JSON are rejected. Empty expected set is invalid.
-- Denominator for the gate is ALL expected units, not answered-only units. Report pass, fail, blocked, missing, evaluated count and rates for overall and every slice, and explicit missing/blocked/critical IDs. Missing/blocked records prevent a pass. Any observed critical failure fails the gate even if other results remain missing. Otherwise incomplete evidence produces INCOMPLETE before quality-threshold decisions. Require all declared thresholds inclusive.
-- Exit code 0 = PASS_ON_SAMPLE, 1 = FAIL, 3 = invalid input or command, 4 = INCOMPLETE. The scorer never returns 2, which Python uses when it cannot find the script. Output includes decision, reasons, warnings and counts when valid; invalid input emits an error to stderr.
-- `warnings` lists gates that cannot fail (a minimum of 0) and slices that had failures or gaps but no gate. A warning does not change the decision; resolve or explain it before relying on a pass.
-- CI may use exit codes, but a passing gate is not permission to deploy or certify anything.
-- The scorer does not grade natural language, validate actual evidence, estimate sampling uncertainty, calculate precision/recall, compare costs, confirm frozen dataset provenance or enforce external permissions. Use those methods separately. Never convert an unapproved policy or threshold into an approved gate.
+### Runnable fictional example
+
+From the repository root:
+
+```sh
+python3 evaluation-designer/scripts/score_results.py \
+  evaluation-designer/assets/example-manifest.json \
+  evaluation-designer/assets/example-results.json \
+  --manifest-sha256 c6c801892a877758aed7ace2267c640d95582c4f6c8683ba5c58a56690991ad8
+```
+
+The example passes the binary gate (3/4 overall, 1/2 edge), and is not an empirical model result or universal recommended threshold. If you remove the failing case from **both** files or edit the threshold, the original recorded digest no longer matches; the scorer refuses the run.
+
+### Decision semantics
+
+- Expected IDs cannot be duplicated. Unknown/duplicate result IDs, unknown slice gates, invalid fields, invalid rates or types, unsupported schemas, nonstandard JSON and digest/evaluation mismatches are rejected. Empty expected sets are invalid.
+- The denominator for the gate is ALL expected units, not answered-only units. Report pass, fail, blocked, missing, evaluated counts and rates overall and by slice, with missing/blocked/critical IDs. Missing/blocked records prevent a pass. An observed critical failure overrides everything; otherwise incomplete evidence produces INCOMPLETE before rate-threshold decisions. All declared thresholds are inclusive and compared using exact decimal rational arithmetic.
+- Exit code 0 = PASS_ON_SAMPLE, 1 = FAIL, 3 = invalid input or command, 4 = INCOMPLETE. The scorer never returns 2, which Python uses when it cannot find the script. For valid inputs the output includes the verified digest, decision, reasons, warnings and counts; invalid inputs emit an error to stderr. Never interpret the exit code of a help command or a command without a valid JSON decision as a gate pass.
+- Warnings list slices with failures or gaps but no gate. A warning does not alter the binary decision; resolve or explicitly explain it before relying on a pass. Passing one positive aggregate gate is not proof that every material risk has its own acceptance gate.
+- CI may use the decision and exit codes, but a passing gate does not authorize deployment or certify anything. The scorer does not grade raw model language, check the actual evidence, estimate statistical uncertainty, calculate precision/recall, compare costs, or establish the provenance or prior approval of the digest. Use these evaluation methods separately.
