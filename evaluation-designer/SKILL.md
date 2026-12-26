@@ -66,3 +66,4 @@ Choose **needs discovery** (missing reference/criteria), **designed** (protocol/
 - Failures, incomplete work, critical errors, low-volume slices, disagreement and uncertainty are visible.
 - Actual execution evidence is distinct from planned or illustrative results.
 - Release gate is explicit, proportionate to impact, reproducible and never inferred from confidence or polish.
+- Wherever the answer relies on or recommends a checksum, it says in plain words that a match only shows the file is unchanged since the digest was recorded. It does not show that the labels, evidence or approval are correct.
