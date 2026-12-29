@@ -12,9 +12,10 @@ ROOT = Path(__file__).resolve().parent.parent
 
 class BehaviorPlan(unittest.TestCase):
     def test_repository_readme_local_links_resolve(self):
-        for link in re.findall(r"\]\((\./[^)]+)\)", (ROOT / "README.md").read_text(encoding="utf-8")):
-            with self.subTest(link=link):
-                self.assertTrue((ROOT / link).exists(), link)
+        for page in (ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))):
+            for link in re.findall(r"\]\((\.\.?/[^)#]+)", page.read_text(encoding="utf-8")):
+                with self.subTest(page=page.name, link=link):
+                    self.assertTrue((page.parent / link).exists(), link)
 
     def test_cases_trace_to_existing_skills_and_cover_near_misses(self):
         plan = json.loads((ROOT / "evals/behavior-cases.json").read_text(encoding="utf-8"))
