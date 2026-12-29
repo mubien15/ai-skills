@@ -56,7 +56,7 @@ class ScoreResults(unittest.TestCase):
         out = json.loads(done.stdout)
         self.assertEqual(out["decision"], "PASS_ON_SAMPLE")
         self.assertEqual(out["manifest_sha256"], FIXTURE_SHA)
-        self.assertIn("--manifest-sha256 " + FIXTURE_SHA, (SKILL.parent / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("--manifest-sha256 " + FIXTURE_SHA, (SKILL.parent / "docs/evaluation-designer.md").read_text(encoding="utf-8"))
         self.assertIn("--manifest-sha256 " + FIXTURE_SHA, (SKILL / "references/evaluation-guide.md").read_text(encoding="utf-8"))
         self.assertEqual(out["overall"]["pass_rate_all_expected"], 0.75)
         self.assertEqual(out["warnings"], [])
